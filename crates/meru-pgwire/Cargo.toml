@@ -1,0 +1,28 @@
+[package]
+name = "meru-pgwire"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "Passive PostgreSQL observability for the local XENTRY Update Service (XUS/XDOS) database: a read-only loopback wire-protocol tap that decodes the v3 frontend/backend protocol into events, plus an offline server-log parser. Never decrypts TLS or records credentials."
+
+[[bin]]
+name = "meru-pgwire"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["net", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }

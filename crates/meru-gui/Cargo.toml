@@ -1,0 +1,51 @@
+[package]
+name = "meru-gui"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "Desktop GUI viewer for meru's project capture files (.cmcap / .bin / .jsonl)."
+
+[lints]
+workspace = true
+
+[lib]
+name = "meru_gui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "meru-gui"
+path = "src/main.rs"
+
+[dependencies]
+meru-analyzer = { path = "../meru-analyzer" }
+meru-dpdu = { path = "../meru-dpdu" }
+meru-trace = { path = "../meru-trace" }
+anyhow = { workspace = true }
+async-trait = "0.1"
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# egui / eframe is a native desktop GUI stack (winit + glow). It is compiled
+# only on Windows so the workspace still builds on headless Linux CI, which
+# lacks the OpenGL / X11 development libraries eframe needs to link. On
+# non-Windows targets the `meru-gui` binary prints an unsupported message; the
+# cross-platform capture-loading logic in `lib.rs` builds and is unit-tested
+# on every platform.
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.28", default-features = false, features = [
+    "glow",
+    "default_fonts",
+] }
+egui = "0.28"
+# Native open/save file dialogs for the capture / engine-log / program pickers.
+rfd = "0.14"
+# PostgreSQL observability (tap + structured read model + log parser). Only the
+# Windows GUI surfaces it, so it is gated here alongside the egui stack.
+meru-pgwire = { path = "../meru-pgwire" }
+meru-support = { path = "../meru-support" }

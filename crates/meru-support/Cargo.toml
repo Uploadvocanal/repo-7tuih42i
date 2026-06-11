@@ -1,0 +1,22 @@
+[package]
+name = "meru-support"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "XENTRY Support Tool / XentryUpdateService (XUS) observability: parses the Diagnosis-Platform-API self-diagnosis log emitted by the Mercedes-Benz Support Tool, surfacing connectivity probes, backend-server availability and exceptions. Works the same offline / in XENTRY Simulation (XDSIM)."
+
+[[bin]]
+name = "meru-support"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

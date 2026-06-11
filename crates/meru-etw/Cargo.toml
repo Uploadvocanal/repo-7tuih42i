@@ -1,0 +1,36 @@
+[package]
+name = "meru-etw"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "System-wide ETW kernel consumer: captures FileIo / ImageLoad / Process / Registry events and forwards them to a meru-analyzer instance as trace frames."
+
+[lints]
+workspace = true
+
+[lib]
+name = "meru_etw"
+path = "src/lib.rs"
+
+[[bin]]
+name = "meru-etw"
+path = "src/main.rs"
+
+[dependencies]
+meru-analyzer = { path = "../meru-analyzer" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# ETW is a Windows-only facility; the consumer session is compiled in only on
+# Windows. On other platforms the crate still builds (so the workspace builds on
+# Linux CI) but the `meru-etw` binary prints an unsupported-platform message.
+[target.'cfg(windows)'.dependencies]
+ferrisetw = "1.2"
+
+[dev-dependencies]
+meru-analyzer = { path = "../meru-analyzer" }

@@ -1,0 +1,16 @@
+[package]
+name = "meru-secaccess"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "Universal seed-key framework: pluggable algorithms keyed by (variant, security level). No OEM-specific code lives here; this crate exposes a Registry/Algorithm trait that concrete implementations register against."
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
+serde = { workspace = true, features = ["derive"] }

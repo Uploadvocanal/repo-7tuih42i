@@ -1,0 +1,26 @@
+[package]
+name = "meru-dpdu"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "D-PDU API (ISO 22900-2) observability: parses the Xentry FuSoKo/InDia diagnostic-engine log (Softing PDU-API logical links) into normalised trace events."
+
+[[bin]]
+name = "meru-dpdu"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+meru-trace = { path = "../meru-trace" }
+meru-odx = { path = "../meru-odx" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+hex = { workspace = true }
+tracing-subscriber = { workspace = true }
