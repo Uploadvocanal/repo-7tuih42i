@@ -38,6 +38,8 @@ pub mod pg;
 pub mod settings;
 #[cfg(windows)]
 pub mod theme;
+#[cfg(windows)]
+pub mod xentry_services;
 
 /// One displayable line in the viewer, derived from a single JSONL record.
 #[derive(Debug, Clone)]

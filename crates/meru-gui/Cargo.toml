@@ -48,3 +48,4 @@ rfd = "0.14"
 # PostgreSQL observability (tap + structured read model + log parser). Only the
 # Windows GUI surfaces it, so it is gated here alongside the egui stack.
 meru-pgwire = { path = "../meru-pgwire" }
+meru-support = { path = "../meru-support" }

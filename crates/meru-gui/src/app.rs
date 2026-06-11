@@ -26,6 +26,8 @@ enum View {
     Capture,
     /// The PostgreSQL observability panel.
     Postgres,
+    /// The Xentry services monitoring panel.
+    XentryServices,
 }
 
 /// How the GUI should behave on startup.
@@ -164,6 +166,8 @@ struct CaesarGuiApp {
     view: View,
     /// PostgreSQL observability panel state.
     pg: crate::pg::PgPanel,
+    /// Xentry services monitoring panel state.
+    xentry_svc: crate::xentry_services::XentryServicesPanel,
 }
 
 impl CaesarGuiApp {
@@ -201,6 +205,7 @@ impl CaesarGuiApp {
             saved_settings: settings,
             view: View::default(),
             pg: crate::pg::PgPanel::default(),
+            xentry_svc: crate::xentry_services::XentryServicesPanel::default(),
         };
         if let Some(path) = startup.initial {
             app.path_input = path.display().to_string();
@@ -551,6 +556,7 @@ impl eframe::App for CaesarGuiApp {
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut self.view, View::Capture, "Capture");
                 ui.selectable_value(&mut self.view, View::Postgres, "PostgreSQL");
+                ui.selectable_value(&mut self.view, View::XentryServices, "Xentry Services");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if ui
                         .button(if self.show_help {
@@ -820,6 +826,14 @@ impl eframe::App for CaesarGuiApp {
                 self.pg.ui(ui);
             });
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
+            self.persist_settings_if_changed();
+            return;
+        }
+
+        if self.view == View::XentryServices {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                self.xentry_svc.ui(ui);
+            });
             self.persist_settings_if_changed();
             return;
         }
