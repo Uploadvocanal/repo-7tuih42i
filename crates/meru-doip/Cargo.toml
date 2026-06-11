@@ -1,0 +1,25 @@
+[package]
+name = "meru-doip"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "ISO 13400-2 DoIP transport: header codec, UDP discovery, TCP client (routing activation, diagnostic messages)."
+
+
+
+[lints]
+workspace = true
+
+[dependencies]
+meru-core = { path = "../meru-core" }
+thiserror = { workspace = true }
+byteorder = { workspace = true }
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt"] }
+tracing = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }

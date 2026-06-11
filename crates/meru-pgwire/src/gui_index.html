@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>meru · PostgreSQL observability</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1c2430; --line: #30363d;
+    --fg: #e6edf3; --muted: #8b949e; --accent: #2f81f7; --ok: #3fb950;
+    --warn: #d29922; --err: #f85149; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-size: 14px; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+    border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .pill { margin-left: auto; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    border: 1px solid var(--line); color: var(--muted); }
+  .pill.on { color: #04210c; background: var(--ok); border-color: var(--ok); font-weight: 600; }
+  .pill.off { color: var(--muted); }
+  main { padding: 16px; display: grid; gap: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  label.fld { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+  input[type=text] { background: var(--bg); border: 1px solid var(--line); color: var(--fg);
+    border-radius: 6px; padding: 6px 8px; font-family: var(--mono); font-size: 12px; min-width: 150px; }
+  button { background: var(--panel2); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.danger:hover { border-color: var(--err); color: var(--err); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg); }
+  .stats { display: flex; gap: 22px; }
+  .stat b { font-size: 20px; display: block; } .stat span { color: var(--muted); font-size: 11px; }
+  .cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  @media (max-width: 980px) { .cols { grid-template-columns: 1fr; } }
+  .cands { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow: auto; }
+  .cand { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border: 1px solid var(--line);
+    border-radius: 6px; cursor: pointer; font-family: var(--mono); font-size: 12px; }
+  .cand:hover { border-color: var(--accent); }
+  .cand .tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .cand .tag.pg { background: var(--ok); color: #04210c; border-color: var(--ok); }
+  .sess { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; overflow: hidden; }
+  .sess > summary { list-style: none; cursor: pointer; padding: 8px 10px; background: var(--panel2);
+    display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  .sess > summary::-webkit-details-marker { display: none; }
+  .sess .meta { color: var(--muted); font-size: 11px; }
+  .stmt { border-top: 1px solid var(--line); padding: 8px 10px; }
+  .sql { font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; color: #d2e3ff; }
+  .stmt .info { color: var(--muted); font-size: 11px; margin-top: 3px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .stmt .err { color: var(--err); }
+  table.rows { border-collapse: collapse; margin-top: 6px; font-family: var(--mono); font-size: 11px; width: 100%; }
+  table.rows th, table.rows td { border: 1px solid var(--line); padding: 2px 6px; text-align: left; }
+  table.rows th { color: var(--muted); font-weight: 600; }
+  .null { color: var(--muted); font-style: italic; }
+  .feed { font-family: var(--mono); font-size: 11px; height: 320px; overflow: auto; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+  .feed div { white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+  .feed .c2s { color: #79c0ff; } .feed .s2c { color: #7ee787; } .feed .ev { color: var(--warn); }
+  .tbl-sum { display: flex; flex-direction: column; gap: 3px; font-family: var(--mono); font-size: 12px; }
+  .tbl-sum .t { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 3px 0; }
+  .muted { color: var(--muted); }
+  .err-text { color: var(--err); font-size: 12px; }
+  pre.report { font-family: var(--mono); font-size: 11px; white-space: pre-wrap; max-height: 320px;
+    overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>meru · PostgreSQL observability</h1>
+  <span class="sub">passive loopback tap + structured read model</span>
+  <span id="status" class="pill off">stopped</span>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>1 · Discover & connect</h2>
+    <div class="row">
+      <button id="discover">Auto-discover PostgreSQL</button>
+      <span id="discover-note" class="muted">Scans local listeners (netstat) and flags postgres.exe.</span>
+    </div>
+    <div id="cands" class="cands" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px">
+      <label class="fld">Upstream (real PostgreSQL)
+        <input type="text" id="upstream" placeholder="127.0.0.1:5432" />
+      </label>
+      <label class="fld">Tap bind (point the client here)
+        <input type="text" id="bind" placeholder="127.0.0.1:55432" />
+      </label>
+      <label class="chk" style="align-self:flex-end; margin-bottom:6px">
+        <input type="checkbox" id="rows" /> capture row values (--rows)
+      </label>
+      <div style="align-self:flex-end; margin-bottom:4px" class="row">
+        <button id="start" class="primary">Start tap</button>
+        <button id="stop" class="danger" disabled>Stop</button>
+        <button id="clear">Clear data</button>
+        <button id="export">Export JSON</button>
+      </div>
+    </div>
+    <div id="msg" class="err-text"></div>
+  </section>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="stat"><b id="s-sessions">0</b><span>sessions</span></div>
+      <div class="stat"><b id="s-statements">0</b><span>statements</span></div>
+      <div class="stat"><b id="s-errors">0</b><span>errors</span></div>
+      <div class="stat"><b id="s-tables">0</b><span>tables</span></div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <h2>2 · Sessions & statements</h2>
+      <div id="sessions"><span class="muted">No sessions yet. Start the tap and run a query.</span></div>
+    </section>
+    <div style="display:flex; flex-direction:column; gap:16px">
+      <section class="panel">
+        <h2>Live events
+          <button id="pause" style="float:right; padding:2px 8px; font-size:11px">Pause</button>
+        </h2>
+        <div id="feed" class="feed"></div>
+      </section>
+      <section class="panel">
+        <h2>Table access</h2>
+        <div id="tables" class="tbl-sum"><span class="muted">—</span></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <h2>3 · Offline server-log parser</h2>
+    <div class="row">
+      <label class="fld" style="flex:1">PostgreSQL server log path (on this machine)
+        <input type="text" id="logpath" placeholder="C:\\Program Files\\PostgreSQL\\data\\log\\postgresql.log" />
+      </label>
+      <button id="loadlog" style="align-self:flex-end; margin-bottom:4px">Parse log</button>
+    </div>
+    <pre id="report" class="report muted">No log loaded.</pre>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let paused = false;
+let feedCount = 0;
+
+async function getJSON(url) { const r = await fetch(url); return r.json(); }
+async function postJSON(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}) });
+  return r.json();
+}
+
+function setRunning(running) {
+  $('status').textContent = running ? 'tapping' : 'stopped';
+  $('status').className = 'pill ' + (running ? 'on' : 'off');
+  $('start').disabled = running;
+  $('stop').disabled = !running;
+  $('rows').disabled = running;
+  $('upstream').disabled = running;
+  $('bind').disabled = running;
+}
+
+async function refreshState() {
+  try {
+    const s = await getJSON('/api/state');
+    if (!$('upstream').value) $('upstream').value = s.upstream || s.default_upstream || '';
+    if (!$('bind').value) $('bind').value = s.bind || s.default_bind || '';
+    if (document.activeElement !== $('rows')) $('rows').checked = !!s.capture_rows;
+    setRunning(!!s.running);
+  } catch (e) { /* server starting */ }
+}
+
+async function discover() {
+  $('discover-note').textContent = 'scanning…';
+  const d = await getJSON('/api/discover');
+  const box = $('cands'); box.innerHTML = '';
+  if (!d.candidates || !d.candidates.length) {
+    box.innerHTML = '<span class="muted">No listeners found (need Windows netstat). Enter the upstream manually.</span>';
+  } else {
+    for (const c of d.candidates) {
+      const el = document.createElement('div');
+      el.className = 'cand';
+      el.innerHTML = `<span class="tag ${c.likely_postgres ? 'pg' : ''}">${c.likely_postgres ? 'postgres' : 'tcp'}</span>` +
+        `<b>${c.addr}</b><span class="meta">pid ${c.pid}${c.process ? ' · ' + c.process : ''}</span>`;
+      el.onclick = () => { $('upstream').value = c.addr; };
+      box.appendChild(el);
+    }
+  }
+  $('discover-note').textContent = `${(d.candidates || []).length} listener(s).`;
+}
+
+function fmtTables(tables) {
+  if (!tables || !tables.length) return '<span class="muted">—</span>';
+  return tables.map(t => `<div class="t"><span>${t.table}</span><span class="muted">${t.statements}</span></div>`).join('');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function renderRows(stmt) {
+  if (!stmt.rows || !stmt.rows.length) {
+    if (stmt.row_count > 0) return `<div class="muted">${stmt.row_count} row(s) returned (values not captured — enable --rows)</div>`;
+    return '';
+  }
+  const head = (stmt.fields && stmt.fields.length)
+    ? '<tr>' + stmt.fields.map(f => `<th>${escapeHtml(f)}</th>`).join('') + '</tr>' : '';
+  const body = stmt.rows.map(r => '<tr>' + r.map(v =>
+    v === null ? '<td class="null">NULL</td>' : `<td>${escapeHtml(v)}</td>`).join('') + '</tr>').join('');
+  let extra = stmt.rows_truncated ? '<div class="muted">…rows truncated…</div>' : '';
+  return `<table class="rows">${head}${body}</table>${extra}`;
+}
+
+function renderSessions(snap) {
+  $('s-sessions').textContent = snap.total_sessions;
+  $('s-statements').textContent = snap.total_statements;
+  $('s-errors').textContent = snap.total_errors;
+  $('s-tables').textContent = (snap.tables || []).length;
+  $('tables').innerHTML = fmtTables(snap.tables);
+
+  const box = $('sessions');
+  if (!snap.sessions || !snap.sessions.length) {
+    box.innerHTML = '<span class="muted">No sessions yet. Start the tap and run a query.</span>';
+    return;
+  }
+  const openIds = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.id));
+  box.innerHTML = '';
+  for (const s of snap.sessions) {
+    const det = document.createElement('details');
+    det.className = 'sess'; det.dataset.id = 'c' + s.connection;
+    if (openIds.has('c' + s.connection)) det.open = true;
+    const who = [s.user, s.database].filter(Boolean).join('/') || 'unknown';
+    const flags = [s.encrypted ? 'TLS' : null, s.closed ? 'closed' : 'open', s.auth].filter(Boolean).join(' · ');
+    det.innerHTML = `<summary><b>#${s.connection}</b> ${escapeHtml(who)} ` +
+      `<span class="meta">${escapeHtml(s.client_addr)} → ${escapeHtml(s.server_addr)} · ` +
+      `${s.statement_count} stmt · ${s.error_count} err · ${escapeHtml(flags)}</span></summary>`;
+    for (const st of s.statements) {
+      const div = document.createElement('div');
+      div.className = 'stmt';
+      const tag = st.command_tag ? `<span>${escapeHtml(st.command_tag)}</span>` : '';
+      const tables = (st.tables && st.tables.length) ? `<span>tables: ${escapeHtml(st.tables.join(', '))}</span>` : '';
+      const err = st.error ? `<span class="err">ERROR: ${escapeHtml(st.error)}</span>` : '';
+      div.innerHTML = `<div class="sql">${escapeHtml(st.sql || '(no text)')}</div>` +
+        `<div class="info">${tag}<span>${st.row_count} rows</span>${tables}${err}</div>` +
+        renderRows(st);
+      det.appendChild(div);
+    }
+    box.appendChild(det);
+  }
+}
+
+async function refreshSnapshot() {
+  try { renderSessions(await getJSON('/api/snapshot')); } catch (e) {}
+}
+
+function startSSE() {
+  const es = new EventSource('/api/events');
+  es.onmessage = (m) => {
+    if (paused) return;
+    let ev; try { ev = JSON.parse(m.data); } catch { return; }
+    const feed = $('feed');
+    const line = document.createElement('div');
+    const dir = ev.direction === 'client_to_server' ? 'c2s' : (ev.direction === 'server_to_client' ? 's2c' : 'ev');
+    let txt;
+    if (ev.kind && ev.kind.type === 'message') {
+      const m2 = ev.kind.msg || {};
+      txt = `#${ev.connection} ${m2.msg || 'message'}` + (m2.sql ? ' ' + m2.sql : '') +
+        (m2.tag ? ' ' + m2.tag : '');
+    } else {
+      txt = `#${ev.connection} ${ev.kind ? ev.kind.type : '?'}`;
+    }
+    line.className = dir;
+    line.textContent = txt;
+    feed.appendChild(line);
+    if (++feedCount > 600) { feed.removeChild(feed.firstChild); }
+    feed.scrollTop = feed.scrollHeight;
+  };
+  es.onerror = () => { /* auto-reconnects */ };
+}
+
+$('discover').onclick = discover;
+$('start').onclick = async () => {
+  $('msg').textContent = '';
+  const r = await postJSON('/api/tap/start', {
+    bind: $('bind').value.trim(), upstream: $('upstream').value.trim(), rows: $('rows').checked,
+  });
+  if (r.error) { $('msg').textContent = r.error; } else { setRunning(true); }
+};
+$('stop').onclick = async () => { await postJSON('/api/tap/stop'); setRunning(false); };
+$('clear').onclick = async () => { await postJSON('/api/clear'); refreshSnapshot(); $('feed').innerHTML = ''; feedCount = 0; };
+$('export').onclick = async () => {
+  const snap = await getJSON('/api/snapshot');
+  const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'meru-pg-snapshot.json'; a.click();
+};
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause'; };
+$('loadlog').onclick = async () => {
+  $('report').textContent = 'parsing…';
+  const r = await postJSON('/api/log', { path: $('logpath').value.trim() });
+  if (r.error) { $('report').textContent = 'Error: ' + r.error; return; }
+  const lvl = (r.level_counts || []).map(x => `${x[0]}=${x[1]}`).join(' ');
+  const cmd = (r.command_counts || []).map(x => `${x[0]}=${x[1]}`).join(' ');
+  const tbl = (r.table_counts || []).map(x => `${x[0]}=${x[1]}`).join(' ');
+  const slow = (r.slowest || []).slice(0, 5).map(e => `  ${e.duration_ms ?? '?'}ms  ${(e.statement || e.message || '').slice(0, 120)}`).join('\n');
+  const errs = (r.errors || []).slice(0, 5).map(e => `  [${e.level}] ${(e.message || '').slice(0, 120)}`).join('\n');
+  $('report').textContent =
+    `source: ${r.source}\nlines: ${r.total_lines}\nlevels: ${lvl}\ncommands: ${cmd}\ntables: ${tbl}\n\n` +
+    `slowest:\n${slow || '  —'}\n\nerrors:\n${errs || '  —'}`;
+};
+
+refreshState();
+discover();
+startSSE();
+setInterval(refreshState, 2000);
+setInterval(refreshSnapshot, 1500);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.rs text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+
+# binary fixtures
+*.bin binary
+*.smr binary
+*.smr-d binary
+*.smr-f binary
+*.odb binary
+*.pdx binary
+*.cff binary
+*.cbf binary
