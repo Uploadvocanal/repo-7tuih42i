@@ -319,7 +319,7 @@ impl XentryServicesPanel {
         let filter_lower = self.filter.to_ascii_lowercase();
         let mut current_group: &str = "";
         egui::ScrollArea::vertical()
-            .id_salt("xentry_svc_table")
+            .id_source("xentry_svc_table")
             .max_height(ui.available_height() * 0.45)
             .show(ui, |ui| {
                 egui::Grid::new("xentry_svc_grid")
@@ -444,7 +444,7 @@ impl XentryServicesPanel {
             ui.separator();
             ui.label(egui::RichText::new("Activity log").small().strong());
             egui::ScrollArea::vertical()
-                .id_salt("xentry_svc_feed")
+                .id_source("xentry_svc_feed")
                 .max_height(120.0)
                 .stick_to_bottom(true)
                 .show(ui, |ui| {
