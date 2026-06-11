@@ -1,0 +1,40 @@
+[package]
+name = "meru-uia"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "UI observer: watches Xentry windows via UI Automation (titles, status / error text) and forwards them to a meru-analyzer instance as trace frames."
+
+[lints]
+workspace = true
+
+[lib]
+name = "meru_uia"
+path = "src/lib.rs"
+
+[[bin]]
+name = "meru-uia"
+path = "src/main.rs"
+
+[dependencies]
+meru-analyzer = { path = "../meru-analyzer" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# UI Automation is a Windows-only COM API; the polling session is compiled in
+# only on Windows. On other platforms the crate still builds (so the workspace
+# builds on Linux CI) but the `meru-uia` binary prints an unsupported message.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_UI_Accessibility",
+] }
+
+[dev-dependencies]
+meru-analyzer = { path = "../meru-analyzer" }

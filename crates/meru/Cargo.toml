@@ -1,0 +1,30 @@
+[package]
+name = "meru"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "meru's project unified host toolkit: one executable exposing the analyzer listener, replay, ETW capture, DoIP MitM proxy and ODB/SMR-D tooling as subcommands."
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "meru"
+path = "src/main.rs"
+
+[dependencies]
+analyzer-cli = { path = "../analyzer-cli" }
+doip-mitm-cli = { path = "../doip-mitm-cli" }
+objectdb-cli = { path = "../objectdb-cli" }
+meru-etw = { path = "../meru-etw" }
+meru-uia = { path = "../meru-uia" }
+meru-odx = { path = "../meru-odx" }
+meru-dpdu = { path = "../meru-dpdu" }
+meru-pgwire = { path = "../meru-pgwire" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

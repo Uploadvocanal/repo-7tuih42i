@@ -1,0 +1,32 @@
+[package]
+name = "meru-doip-mitm"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "Transparent DoIP proxy that sits between Xentry and the VXDIAG VCI emulating C4/C6, forwarding TCP/13400 byte-for-byte while emitting decoded events."
+
+
+
+[lints]
+workspace = true
+
+[dependencies]
+meru-core = { path = "../meru-core" }
+meru-doip = { path = "../meru-doip" }
+meru-trace = { path = "../meru-trace" }
+meru-analyzer = { path = "../meru-analyzer" }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "macros", "rt-multi-thread"] }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+hex = { workspace = true }
+anyhow = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }
+async-trait = "0.1"
+meru-analyzer = { path = "../meru-analyzer" }

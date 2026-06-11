@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }} / ${{ matrix.toolchain }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        toolchain: [stable]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust ${{ matrix.toolchain }}
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ matrix.toolchain }}
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry / target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build (workspace, all targets)
+        run: cargo build --workspace --all-targets
+
+      - name: Test (workspace)
+        run: cargo test --workspace --no-fail-fast
+
+      - name: Clippy (workspace)
+        run: cargo clippy --workspace --all-targets
+
+      - name: Rustfmt
+        run: cargo fmt --all -- --check
+
+  cpp-shim:
+    name: C++ J2534 shim / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mingw-w64 (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64
+
+      - name: Configure (mingw, Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        run: cmake -S cpp -B build-cpp -DCMAKE_TOOLCHAIN_FILE=${{ github.workspace }}/cpp/toolchain-mingw64.cmake
+
+      - name: Configure (MSVC, Windows)
+        if: matrix.os == 'windows-latest'
+        run: cmake -S cpp -B build-cpp -A x64
+
+      - name: Build
+        run: cmake --build build-cpp --config Release
+
+      - name: List artifacts
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          ls -la build-cpp/j2534_proxy/
+          x86_64-w64-mingw32-objdump -p build-cpp/j2534_proxy/j2534_proxy.dll | grep -A 20 "Ordinal/Name Pointer"

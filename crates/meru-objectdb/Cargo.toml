@@ -1,0 +1,28 @@
+[package]
+name = "meru-objectdb"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "Softing ObjectDB (.odb / SMR-D / SMR-F) reader. Clean-room Rust port of the MIT-licensed jglim/ODB reference."
+
+
+
+[lints]
+workspace = true
+
+[dependencies]
+meru-core = { path = "../meru-core" }
+thiserror = { workspace = true }
+byteorder = { workspace = true }
+flate2 = { workspace = true }
+md-5 = { workspace = true }
+hex = { workspace = true }
+blowfish = "0.9"
+zip = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+hex-literal = "0.4"

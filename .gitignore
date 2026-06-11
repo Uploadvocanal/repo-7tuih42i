@@ -1,0 +1,5 @@
+target/
+build-cpp/
+build-mingw/
+*.swp
+.DS_Store

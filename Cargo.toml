@@ -1,0 +1,113 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/meru-analyzer",
+    "crates/meru-etw",
+    "crates/meru-uia",
+    "crates/meru-odx",
+    "crates/meru-dpdu",
+    "crates/meru-pgwire",
+    "crates/meru-core",
+    "crates/meru-objectdb",
+    "crates/meru-doip",
+    "crates/meru-doip-mitm",
+    "crates/meru-secaccess",
+    "crates/meru-trace",
+    "crates/analyzer-cli",
+    "crates/doip-mitm-cli",
+    "crates/objectdb-cli",
+    "crates/meru",
+    "crates/meru-gui",
+]
+
+# Crates that are planned but not yet implemented are kept here as
+# documentation of intent. Uncomment when the crate directory exists.
+# members += [
+#     "crates/meru-odx",
+#     "crates/meru-cbf",
+#     "crates/meru-cff",
+#     "crates/meru-uds",
+#     "crates/meru-kwp2000",
+#     "crates/meru-isotp",
+#     "crates/meru-doip",
+#     "crates/meru-transport",
+#     "crates/meru-j2534",
+#     "crates/meru-socketcan",
+#     "crates/meru-vci-sim",
+#     "crates/meru-secaccess",
+#     "crates/meru-flash",
+#     "crates/meru-coding",
+#     "crates/meru-runtime",
+#     "crates/meru-ffi",
+#     "crates/meru-cli",
+#     "crates/meru-ui",
+# ]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.85"
+authors = ["meru contributors"]
+license = "UNLICENSED"
+publish = false
+repository = "https://github.com/o68774135/meru"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+similar_names = "allow"
+doc_markdown = "allow"
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_sign_loss = "allow"
+cast_lossless = "allow"
+needless_continue = "allow"
+ip_constant = "allow"
+needless_pass_by_value = "allow"
+too_many_lines = "allow"
+unreadable_literal = "allow"
+return_self_not_must_use = "allow"
+single_match_else = "allow"
+match_same_arms = "allow"
+items_after_statements = "allow"
+map_unwrap_or = "allow"
+needless_lifetimes = "allow"
+redundant_closure_for_method_calls = "allow"
+unused_async = "allow"
+explicit_iter_loop = "allow"
+unnecessary_map_or = "allow"
+
+[workspace.dependencies]
+anyhow = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive"] }
+flate2 = "1"
+md-5 = "0.10"
+hex = "0.4"
+byteorder = "1"
+binrw = "0.14"
+quick-xml = "0.36"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+panic = "abort"
+
+[profile.dev]
+opt-level = 1

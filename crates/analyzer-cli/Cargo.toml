@@ -1,0 +1,24 @@
+[package]
+name = "analyzer-cli"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "CLI driver for meru-analyzer: bind a listener, render a Log-Report."
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "analyzer-cli"
+path = "src/main.rs"
+
+[dependencies]
+meru-analyzer = { path = "../meru-analyzer" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
