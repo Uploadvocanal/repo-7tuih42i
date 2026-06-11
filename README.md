@@ -42,6 +42,8 @@ meru/   (repo: github.com/meruas/VM)
 │   ├── meru-uia/                # UI Automation observer for Xentry windows/text (Windows)
 │   ├── meru-odx/                # PDX/ODX (ISO 22901) diagnostic-pack parser
 │   ├── meru-dpdu/               # D-PDU API (ISO 22900-2) engine-log parser (Xentry FuSoKo / pduSim)
+│   ├── meru-vedoc/              # VeDoc online-programming parser (.exf hlexchange / SW-request .log / LogBook.xml)
+│   ├── meru-support/            # XENTRY Support Tool / XUS self-diagnosis log parser
 │   ├── meru-objectdb/           # Softing ObjectDB (SMR-D / SMR-F) parser
 │   ├── meru-doip/               # DoIP (ISO 13400) transport
 │   ├── meru-doip-mitm/          # Transparent DoIP proxy (Xentry ↔ VCI)

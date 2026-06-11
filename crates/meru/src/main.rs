@@ -14,6 +14,8 @@
 //! | `objectdb`            | `objectdb-cli`      | Inspect / extract / batch SMR-D/SMR-F files.       |
 //! | `odx`                 | `meru-odx`            | Parse PDX/ODX packs (services / DIDs / DTC text).  |
 //! | `pg`                  | `meru-pgwire`         | Tap / parse the local XUS PostgreSQL (XDOS) DB.    |
+//! | `vedoc`               | `meru-vedoc`          | Parse VeDoc `.exf` / SW-request `.log` / LogBook.  |
+//! | `support`             | `meru-support`        | Parse XENTRY Support Tool / XUS self-diagnosis log.|
 //!
 //! The in-process J2534 shim (`vxdiag.dll` / `j2534_proxy.dll`) is necessarily
 //! a DLL — Xentry loads it as a PassThru driver — so it stays separate. Final
@@ -62,6 +64,12 @@ enum Tool {
     /// PostgreSQL observability for the local XUS/XDOS DB (live tap / log parse).
     #[command(subcommand)]
     Pg(meru_pgwire::cli::PgCmd),
+    /// Offline Xentry VeDoc / online-programming artifacts (.exf / .log / LogBook).
+    #[command(subcommand)]
+    Vedoc(meru_vedoc::cli::VedocCmd),
+    /// Offline XENTRY Support Tool / XentryUpdateService (XUS) self-diagnosis log.
+    #[command(subcommand)]
+    Support(meru_support::cli::SupportCmd),
 }
 
 fn install_tracing(level: u8) {
@@ -96,5 +104,7 @@ fn main() -> Result<()> {
         Tool::Odx(cmd) => meru_odx::cli::run(cmd),
         Tool::Dpdu(cmd) => meru_dpdu::cli::run(cmd),
         Tool::Pg(cmd) => runtime()?.block_on(meru_pgwire::cli::run(cmd)),
+        Tool::Vedoc(cmd) => meru_vedoc::cli::run(cmd),
+        Tool::Support(cmd) => meru_support::cli::run(cmd),
     }
 }

@@ -1,0 +1,28 @@
+[package]
+name = "meru-vedoc"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish = false
+description = "VeDoc / Xentry online-programming observability: parses the VP-online high-level exchange file (.exf), the offboard SW-request descriptor (.log) and the commissioning LogBook (.xml) emitted by a Xentry initial-startup / variant-programming session."
+
+[[bin]]
+name = "meru-vedoc"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+hex = { workspace = true }
+base64 = { workspace = true }
+quick-xml = { workspace = true }
+
+[dev-dependencies]

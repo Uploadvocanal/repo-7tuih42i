@@ -24,6 +24,8 @@ meru-uia = { path = "../meru-uia" }
 meru-odx = { path = "../meru-odx" }
 meru-dpdu = { path = "../meru-dpdu" }
 meru-pgwire = { path = "../meru-pgwire" }
+meru-vedoc = { path = "../meru-vedoc" }
+meru-support = { path = "../meru-support" }
 anyhow = { workspace = true }
 clap = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread"] }

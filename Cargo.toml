@@ -6,6 +6,8 @@ members = [
     "crates/meru-uia",
     "crates/meru-odx",
     "crates/meru-dpdu",
+    "crates/meru-vedoc",
+    "crates/meru-support",
     "crates/meru-pgwire",
     "crates/meru-core",
     "crates/meru-objectdb",
@@ -95,6 +97,7 @@ clap = { version = "4", features = ["derive"] }
 flate2 = "1"
 md-5 = "0.10"
 hex = "0.4"
+base64 = "0.22"
 byteorder = "1"
 binrw = "0.14"
 quick-xml = "0.36"
